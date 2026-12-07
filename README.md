@@ -216,6 +216,8 @@ import { MPSessionReplayView } from '@mixpanel/react-native-session-replay';
 </MPSessionReplayView>
 ```
 
+Without the `sensitive` prop, or after it is removed, content inside the wrapper follows automatic masking. Text inputs are always masked, even inside `sensitive={false}`.
+
 ## Example App
 
 Test the integration using the example app:

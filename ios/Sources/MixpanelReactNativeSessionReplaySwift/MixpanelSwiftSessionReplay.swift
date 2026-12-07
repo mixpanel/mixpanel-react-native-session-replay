@@ -106,6 +106,11 @@ import UIKit
     view.mpReplaySensitive = value
   }
 
+  /// Clears the flag set by `setMPReplaySensitive`, so automatic masking decides again.
+  @objc public static func clearMPReplaySensitive(view: UIView) {
+    view.mpReplaySensitive = nil
+  }
+
   /// Declares the text recorded for `view` in the wireframe.
   ///
   /// Orthogonal to `setMPReplaySensitive` — the declared text is sent even when the view

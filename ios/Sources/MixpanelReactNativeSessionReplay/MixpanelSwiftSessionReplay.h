@@ -36,6 +36,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)getReplayId;
 + (void)flushWithCompletionHandler:(void (^)(void))completionHandler;
 + (void)setMPReplaySensitiveWithValue:(BOOL)value view:(UIView *)view;
++ (void)clearMPReplaySensitiveWithView:(UIView *)view;
 + (void)setMPWireframeTextWithValue:(nullable NSString *)value view:(UIView *)view;
 
 @end

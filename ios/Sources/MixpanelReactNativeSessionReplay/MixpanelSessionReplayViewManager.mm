@@ -1,6 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <React/RCTViewManager.h>
 #import <React/RCTView.h>
+#import <React/RCTConvert.h>
 
 #import "MixpanelSwiftSessionReplay.h"
 
@@ -16,17 +17,16 @@ RCT_EXPORT_MODULE(MixpanelSessionReplayView)
   return [[RCTView alloc] init];
 }
 
+// `nil` means the prop was removed: clear the flag so automatic masking applies again,
+// rather than keeping the last value. Android handles a removed prop the same way.
 RCT_CUSTOM_VIEW_PROPERTY(sensitive, BOOL, RCTView)
 {
   if (json == nil) {
+    [MixpanelSwiftSessionReplay clearMPReplaySensitiveWithView:view];
     return;
   }
-  
-  if ([json boolValue] == YES) {
-     [MixpanelSwiftSessionReplay setMPReplaySensitiveWithValue:YES view:view];
-  } else if ([json boolValue] == NO) {
-    [MixpanelSwiftSessionReplay setMPReplaySensitiveWithValue:NO view:view];
-  }
+
+  [MixpanelSwiftSessionReplay setMPReplaySensitiveWithValue:[RCTConvert BOOL:json] view:view];
 }
 
 // Declares the text recorded for this view in the wireframe. Orthogonal to `sensitive`:

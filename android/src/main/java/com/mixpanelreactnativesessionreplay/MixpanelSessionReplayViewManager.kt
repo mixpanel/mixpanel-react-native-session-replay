@@ -20,11 +20,19 @@ class MixpanelSessionReplayViewManager : ViewGroupManager<MixpanelSessionReplayV
         return MixpanelSessionReplayView(reactContext)
     }
 
+    // Boxed on purpose: React passes null when the prop is removed, which must clear the
+    // flag. A primitive Boolean would receive false and mark the view safe instead.
     @ReactProp(name = "sensitive")
-    fun setSensitive(view: MixpanelSessionReplayView, sensitive: Boolean) {
+    fun setSensitive(view: MixpanelSessionReplayView, sensitive: Boolean?) {
         // log the sensitive property change
         println("MixpanelSessionReplayView - setSensitive called with value: $sensitive for view: $view")
         view.setSensitive(sensitive)
+    }
+
+    override fun onDropViewInstance(view: MixpanelSessionReplayView) {
+        // The SDK holds registered views strongly, so remove the view before React lets go.
+        view.release()
+        super.onDropViewInstance(view)
     }
 
     @ReactProp(name = "wireframeText")

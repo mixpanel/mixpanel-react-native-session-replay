@@ -2,8 +2,10 @@ import { requireNativeComponent, type ViewProps } from 'react-native';
 
 interface MixpanelSessionReplayViewProps extends ViewProps {
   /**
-   * Masks everything inside this view in the replay video, and drops the text of every
-   * wireframe element under it.
+   * `true` masks everything inside this view in the replay video, and drops the text of
+   * every wireframe element under it. `false` marks the view and its children safe, so
+   * automatic masking (`autoMaskedViews`) doesn't apply to them; text inputs stay masked.
+   * Leaving the prop off, or removing it later, falls back to automatic masking.
    *
    * Controls pixels. Orthogonal to {@link wireframeText}, which controls what the
    * wireframe *says*; the two compose.

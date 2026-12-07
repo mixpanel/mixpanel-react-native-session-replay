@@ -81,13 +81,15 @@ class MixpanelReactNativeSessionReplayModule(reactContext: ReactApplicationConte
           onSuccess = { sessionReplayInstance ->
             // Successfully initialized
             sessionReplayInstance?.let { instance ->
+              // Android clears its native declaration registry during reinitialization. React
+              // does not resend unchanged props, so restore declarations cached by mounted views.
+              // Done before configuring classes so a failure there can't skip it: a lost
+              // sensitive={true} would record that view unmasked.
+              WireframeTextDeclarationRegistry.reapplyAll()
+              SensitivityDeclarationRegistry.reapplyAll()
               try {
                 // Configure AutoMaskedView categories with comprehensive React Native support
                 configureSensitiveClasses(instance, replayConfig)
-                // Android clears its native declaration registry during reinitialization. React
-                // does not resend unchanged props, so restore declarations cached by mounted views.
-                WireframeTextDeclarationRegistry.reapplyAll()
-                SensitivityDeclarationRegistry.reapplyAll()
                 println("Mixpanel - Session Replay initialized successfully with enhanced view masking")
                 promise.resolve(null)
               } catch (e: Exception) {
