@@ -1,5 +1,12 @@
 # Changelog
 
+## [v2.1.1](https://github.com/mixpanel/mixpanel-react-native-session-replay/tree/v2.1.1) (2026-12-08)
+
+### Fixes
+- apply the Android sensitive prop on first mount, before init, and when removed ([#101](https://github.com/mixpanel/mixpanel-react-native-session-replay/pull/101))
+
+[Full Changelog](https://github.com/mixpanel/mixpanel-react-native-session-replay/compare/v2.1.0...v2.1.1)
+
 ## [v2.1.0](https://github.com/mixpanel/mixpanel-react-native-session-replay/tree/v2.1.0) (2026-11-02)
 
 ### Features
