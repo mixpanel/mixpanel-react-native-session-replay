@@ -24,8 +24,6 @@ class MixpanelSessionReplayViewManager : ViewGroupManager<MixpanelSessionReplayV
     // flag. A primitive Boolean would receive false and mark the view safe instead.
     @ReactProp(name = "sensitive")
     fun setSensitive(view: MixpanelSessionReplayView, sensitive: Boolean?) {
-        // log the sensitive property change
-        println("MixpanelSessionReplayView - setSensitive called with value: $sensitive for view: $view")
         view.setSensitive(sensitive)
     }
 

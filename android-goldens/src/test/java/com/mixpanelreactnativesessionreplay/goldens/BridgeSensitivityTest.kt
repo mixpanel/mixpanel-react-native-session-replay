@@ -6,7 +6,6 @@ import android.widget.FrameLayout
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.facebook.react.views.text.ReactTextView
-import com.mixpanel.android.sessionreplay.sensitive_views.AutoMaskedView
 import com.mixpanel.android.sessionreplay.sensitive_views.SensitiveViewManager
 import com.mixpanelreactnativesessionreplay.MixpanelSessionReplayView
 import com.mixpanelreactnativesessionreplay.MixpanelSessionReplayViewManager
@@ -70,19 +69,34 @@ class BridgeSensitivityTest {
         addView(view, at(16, 24, 240, 22))
     }
 
-    /** What the SDK does to the view sets on re-initialize, followed by the bridge's re-apply. */
-    private fun reinitialize(autoMasked: Set<AutoMaskedView>) {
+    /**
+     * Text masking the way the bridge turns it on: `configureSensitiveClasses` registers
+     * `ReactTextView` through `addSensitiveClass`, not through `autoMaskedViews`, so the SDK
+     * treats it as a customer-registered class.
+     */
+    private fun maskReactText() {
+        SensitiveViewManager.addSensitiveClass(ReactTextView::class.java)
+    }
+
+    /**
+     * What re-initialize does: the SDK clears the view sets and registered classes, then the
+     * bridge re-applies mounted views' props and registers its classes again. `deinitialize()`
+     * restores the SDK's default `autoMaskedViews`, so it is emptied again as in `setUp`, keeping
+     * every case on the class-registration path.
+     */
+    private fun reinitialize(maskText: Boolean) {
         SensitiveViewManager.deinitialize()
-        SensitiveViewManager.autoMaskedViews = autoMasked
+        SensitiveViewManager.autoMaskedViews = emptySet()
         SensitivityDeclarationRegistry.reapplyAll()
+        if (maskText) maskReactText()
     }
 
     // ---- Cases -----------------------------------------------------------------------------
 
-    /** Baseline: with Text auto-masked and no prop, the text is masked. */
+    /** Baseline: with ReactTextView registered and no prop, the text is masked. */
     @Test
     fun noProp_autoMasks() {
-        SensitiveViewManager.autoMaskedViews = setOf(AutoMaskedView.Text)
+        maskReactText()
         val view = wrapper(paparazzi.context)
 
         assertTrue(isMasked(view))
@@ -91,7 +105,7 @@ class BridgeSensitivityTest {
     /** The reported bug: `false` on a new view was skipped, so auto masking still applied. */
     @Test
     fun false_onFirstMount_unmasksAutoMaskedText() {
-        SensitiveViewManager.autoMaskedViews = setOf(AutoMaskedView.Text)
+        maskReactText()
         val view = wrapper(paparazzi.context)
 
         manager.setSensitive(view, false)
@@ -112,7 +126,7 @@ class BridgeSensitivityTest {
     /** Flipping at runtime takes effect both ways (explicit sensitive used to win over safe). */
     @Test
     fun flip_trueToFalse_unmasks_andBack() {
-        SensitiveViewManager.autoMaskedViews = setOf(AutoMaskedView.Text)
+        maskReactText()
         val view = wrapper(paparazzi.context)
 
         manager.setSensitive(view, true)
@@ -126,7 +140,7 @@ class BridgeSensitivityTest {
     /** A removed prop (null) after `false` falls back to auto masking instead of staying safe. */
     @Test
     fun removedProp_afterFalse_fallsBackToAutoMasking() {
-        SensitiveViewManager.autoMaskedViews = setOf(AutoMaskedView.Text)
+        maskReactText()
         val view = wrapper(paparazzi.context)
 
         manager.setSensitive(view, false)
@@ -135,7 +149,7 @@ class BridgeSensitivityTest {
         assertTrue(isMasked(view))
     }
 
-    /** A removed prop after `true` leaves the sensitive set: nothing masks it with auto off. */
+    /** A removed prop after `true` leaves the sensitive set: nothing masks it with text masking off. */
     @Test
     fun removedProp_afterTrue_clearsExplicitMask() {
         val view = wrapper(paparazzi.context)
@@ -154,7 +168,7 @@ class BridgeSensitivityTest {
         manager.setSensitive(safe, false)
         manager.setSensitive(sensitive, true)
 
-        reinitialize(autoMasked = setOf(AutoMaskedView.Text))
+        reinitialize(maskText = true)
 
         assertFalse(isMasked(safe))
         assertTrue(isMasked(sensitive))
@@ -170,7 +184,7 @@ class BridgeSensitivityTest {
         assertEquals(0, SensitivityDeclarationRegistry.size())
         assertFalse(isMasked(view))
 
-        reinitialize(autoMasked = emptySet())
+        reinitialize(maskText = false)
         assertFalse(isMasked(view))
     }
 }
