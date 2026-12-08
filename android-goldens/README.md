@@ -82,3 +82,12 @@ iOS has no equivalent suite. Fabric's `RCTParagraphComponentView` only exposes i
 Fabric mounting cycle has given it C++ state, so it cannot be driven from a unit test; the
 iOS-side behaviour is covered by `ReactNativeWireframeTests` in the SDK repo (using
 `@objc(RCT…)` stand-ins) and end to end by `samples/rn-snacks`.
+
+## The bridge's `sensitive` prop
+
+`BridgeSensitivityTest` is the one suite here that compiles bridge code. It drives the real
+`MixpanelSessionReplayViewManager` and `MixpanelSessionReplayView` through the SDK's mask walk
+and asserts whether a wrapped `<Text>` is masked: `false` on first mount, `true` before
+initialize, flipping at runtime, a removed prop, re-initialize, and a dropped view. Only those
+two bridge files are copied into the test source set (`syncBridgeViewSources` in
+`build.gradle.kts`); the module and package need codegen output that only exists in an app build.

@@ -72,6 +72,30 @@ dependencies {
 }
 
 /**
+ * The bridge's view and view manager, compiled into the test source set so
+ * `BridgeSensitivityTest` can drive the real `sensitive` prop path through the SDK's mask walk.
+ *
+ * Only these two files: the module and package depend on codegen output that only exists inside
+ * an app build. Copied rather than added as a source dir for the same reason, since AGP source
+ * sets can't exclude files. Being in the same compilation also makes the bridge's `internal`
+ * registry reachable from the test.
+ */
+val bridgeViewSources = tasks.register<Sync>("syncBridgeViewSources") {
+    from("../android/src/main/java") {
+        include(
+            "**/MixpanelSessionReplayView.kt",
+            "**/MixpanelSessionReplayViewManager.kt",
+        )
+    }
+    into(layout.buildDirectory.dir("generated/bridge-view-src"))
+}
+
+android.sourceSets.getByName("test").kotlin.srcDir(bridgeViewSources.map { it.destinationDir })
+
+tasks.matching { it.name.startsWith("compile") && it.name.contains("UnitTest") }
+    .configureEach { dependsOn(bridgeViewSources) }
+
+/**
  * Paparazzi 1.3.5's HTML reporter calls a Gradle internal removed in Gradle 9. It runs after
  * the tests pass, so dropping the HTML report is enough — XML results are unaffected.
  */
